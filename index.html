@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" href="data:,">
+<title>舞动智评——操舞类课程AI过程性评价与智能队形创编系统</title>
+<style>
+  :root{--blue:#2563eb;--bg:#f1f5f9;--card:#fff;--ok:#16a34a;--warn:#f59e0b;--bad:#dc2626;--purple:#7c3aed;}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;}
+  body{background:var(--bg);padding-bottom:40px;}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:18px 16px;}
+  header h1{font-size:18px;line-height:1.4;}
+  header p{font-size:12px;opacity:.85;margin-top:4px;}
+  .netbadge{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-size:12px;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:999px;}
+  nav{display:flex;background:#fff;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:10;overflow-x:auto;}
+  nav button{flex:1 0 auto;padding:12px 10px;border:0;background:none;font-size:14px;color:#64748b;white-space:nowrap;}
+  nav button.active{color:var(--blue);font-weight:600;border-bottom:2px solid var(--blue);}
+  main{max-width:640px;margin:0 auto;padding:14px;}
+  .card{background:var(--card);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .card h2{font-size:16px;margin-bottom:10px;}
+  .card h3{font-size:14px;margin:12px 0 6px;}
+  .move-btn{display:block;width:100%;text-align:left;padding:14px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;margin-bottom:10px;font-size:15px;}
+  .move-btn:active{background:#eff6ff;}
+  .move-btn small{display:block;color:#64748b;font-size:12px;margin-top:4px;}
+  .category-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px;}
+  .category-tabs button{flex:0 0 auto;border:1px solid #cbd5e1;background:#f8fafc;color:#475569;border-radius:999px;padding:6px 12px;font-size:13px;}
+  .category-tabs button.active{background:var(--blue);color:#fff;border-color:var(--blue);}
+  video{width:100%;border-radius:10px;background:#000;display:block;}
+  .stage{position:relative;}
+  canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;}
+  .btn{display:inline-block;padding:12px 20px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-size:15px;width:100%;margin-top:10px;}
+  .btn:disabled{background:#94a3b8;}
+  .btn.secondary{background:#e2e8f0;color:#1e293b;}
+  .btn.small{padding:8px 10px;font-size:13px;width:auto;margin-top:0;}
+  .row{display:flex;gap:10px;flex-wrap:wrap;}
+  .row > *{flex:1;min-width:0;}
+  select,input[type=text],input[type=number]{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;margin-top:6px;}
+  input[type=range]{width:100%;margin:8px 0;}
+  .score-ring{width:110px;height:110px;border-radius:50%;margin:6px auto;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;}
+  .score-ring b{font-size:32px;}
+  .dim{margin:10px 0;}
+  .dim .bar{height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden;margin-top:4px;}
+  .dim .bar i{display:block;height:100%;background:var(--blue);}
+  .dim .lab{display:flex;justify-content:space-between;font-size:13px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{padding:8px 6px;border-bottom:1px solid #e2e8f0;text-align:left;}
+  th{color:#64748b;font-weight:500;}
+  .tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;color:#fff;}
+  .tag.gray{background:#64748b;}
+  .tag.blue{background:var(--blue);}
+  .frame-item.playing{box-shadow:inset 3px 0 var(--blue);}
+  .tag.green{background:var(--ok);}
+  .tag.amber{background:var(--warn);}
+  .tag.purple{background:var(--purple);}
+  .feedback{white-space:pre-wrap;font-size:14px;line-height:1.8;background:#f8fafc;border-radius:10px;padding:12px;}
+  .hidden{display:none!important;}
+  .muted{color:#64748b;font-size:12px;line-height:1.7;}
+  #status{font-size:13px;color:var(--blue);margin-top:8px;min-height:18px;}
+  /* 项目切换 */
+  .proj-tabs{display:flex;gap:8px;margin-bottom:12px;}
+  .proj-tabs button{flex:1;padding:10px 6px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-size:13px;color:#475569;line-height:1.4;}
+  .proj-tabs button.active{border-color:var(--blue);background:#eff6ff;color:var(--blue);font-weight:600;}
+  .notice{border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.7;margin:10px 0;}
+  .notice.info{background:#eff6ff;color:#1e40af;}
+  .notice.warn{background:#fffbeb;color:#92400e;}
+  .notice.offline{background:#f1f5f9;color:#475569;}
+  /* 队形模块 */
+  #arrStageWrap{position:relative;width:100%;aspect-ratio:1/1;background:#0f172a;border-radius:12px;overflow:hidden;touch-action:none;}
+  #arrStage{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:auto;touch-action:none;}
+  #waveWrap{position:relative;width:100%;height:56px;background:#f8fafc;border-radius:10px;margin-top:8px;}
+  #wave{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;}
+  .frame-item{border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px;}
+  .frame-item.active{border-color:var(--blue);background:#eff6ff;}
+  .frame-item .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .frame-item .fbtns{display:flex;gap:6px;flex-wrap:wrap;}
+  .member-chip{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #e2e8f0;}
+  .dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto;}
+  .chk{display:flex;align-items:center;gap:6px;font-size:13px;color:#334155;padding:6px 0;}
+  .chk input{width:auto;margin:0;}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#64748b;margin-top:8px;}
+  .legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:4px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>舞动智评——操舞类课程AI过程性评价与智能队形创编系统</h1>
+  <p>手机浏览器直接打开 · 扫码即用 · 视频与数据仅存本机，不上传服务器</p>
+  <span class="netbadge" id="netBadge">● 检测中…</span>
+</header>
+<nav>
+  <button data-tab="practice" class="active">学生练习</button>
+  <button data-tab="teacher">教师看板</button>
+  <button data-tab="arrange">队形创编</button>
+  <button data-tab="about">关于系统</button>
+</nav>
+<main>
+  <!-- ============ 学生端 ============ -->
+  <section id="tab-practice">
+    <div class="card">
+      <h2>项目选择</h2>
+      <div class="proj-tabs" id="projTabs">
+        <button data-proj="street" class="active">街舞</button>
+        <button data-proj="aerobic">健美操</button>
+        <button data-proj="cheer">啦啦操</button>
+      </div>
+      <div class="notice info" id="projNotice">
+        街舞为已完成真机验证的主场景；健美操与啦啦操保留练习入口。
+        各项目均可上传教师示范视频，再进行学生动作比对与评价。
+      </div>
+      <div class="notice offline" id="offlineNotice" hidden>
+        当前处于离线状态：本原型已内置本地运行库与姿态模型包，断网可进行真实视频识别；
+        若公网发布包未携带本地模型，则该环境仍需联网。无视频时可使用下方「离线演示样例」展示评价流程。
+      </div>
+    </div>
+
+    <div class="card" id="moveListCard">
+      <h2>选择练习动作</h2>
+      <p class="muted">先上传教师示范视频建立基准，再拍摄学生练习视频进行对比。</p>
+      <div class="muted" style="margin:10px 0 4px">动作分类</div>
+      <div class="category-tabs" id="moveCategoryTabs"></div>
+      <div id="moveList"></div>
+      <button class="btn secondary" id="demoSampleBtn">载入离线演示评价样例（不调用模型）</button>
+    </div>
+
+    <div class="card hidden" id="setupCard">
+      <h2 id="setupTitle"></h2>
+      <p class="muted" id="moveDesc"></p>
+      <div class="notice info" id="evalFocus"></div>
+      <h3>① 教师示范视频（作为评分基准）</h3>
+      <input type="file" id="refFile" accept="video/*">
+      <p class="muted">已保存的示范：<span id="refState">未上传</span></p>
+      <h3>② 学生信息</h3>
+      <input type="text" id="stuName" placeholder="匿名编号（仅本机保存）">
+      <h3>③ 学生练习视频</h3>
+      <div class="row">
+        <button class="btn secondary" id="recordBtn">现场拍摄</button>
+        <button class="btn secondary" onclick="document.getElementById('stuFile').click()">从相册选择</button>
+      </div>
+      <input type="file" id="stuFile" accept="video/*" class="hidden">
+      <input type="file" id="camFile" accept="video/*" capture="environment" class="hidden">
+      <video id="preview" controls class="hidden" style="margin-top:10px"></video>
+      <button class="btn" id="analyzeBtn" disabled>开始 AI 分析</button>
+      <div id="status"></div>
+    </div>
+
+    <div class="card hidden" id="resultCard">
+      <h2>评价报告</h2>
+      <div class="score-ring" id="ring"><b id="totalScore">--</b><span>综合得分</span></div>
+      <div id="dims"></div>
+        <div class="notice info" id="resultEvalFocus"></div>
+      <h3>需要重点纠正的部位</h3>
+      <div id="jointIssues"></div>
+      <h3>AI 纠错建议</h3>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn secondary" onclick="location.reload()">再练一次</button>
+    </div>
+  </section>
+
+  <!-- ============ 队形创编 ============ -->
+  <section id="tab-arrange" class="hidden">
+    <div class="card">
+      <h2>智能队形创编</h2>
+      <div class="notice warn">
+        工作方式：<b>AI 辅助生成候选 → 教师筛选调整 → 学生实地排演验证</b>。
+        本模块为教学原型，路径预览、贝塞尔曲线与碰撞提示均为基础演示实现，
+        <b>不等同于专业编舞软件</b>的成熟度与精度；最终队形必须经实地排演确认。
+      </div>
+      <div class="legend">
+        <span><i style="background:#2563eb"></i>移动路径预览</span>
+        <span><i style="background:#94a3b8"></i>Ghost Path 站位残影</span>
+        <span><i style="background:#dc2626"></i>碰撞 / 过近提示</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>队员管理</h3>
+      <div id="memberList"></div>
+      <div class="row">
+        <button class="btn secondary small" id="addMemberBtn">＋ 添加队员</button>
+        <button class="btn secondary small" id="removeMemberBtn">－ 移除所选</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>俯视舞台（手机浏览器可运行，可直接拖拽站位）</h3>
+        <p id="editFrameMeta" class="muted" style="margin:2px 0 6px"></p>
+      <div id="arrStageWrap"><canvas id="arrStage"></canvas></div>
+      <p class="muted" id="arrHint">点选队员后拖拽到目标位置；所选队形关键帧同步更新。</p>
+    </div>
+
+    <div class="card">
+      <h3>音乐 / 节拍</h3>
+      <input type="file" id="arrAudioFile" accept="audio/*">
+      <div class="chk"><input type="checkbox" id="useBeatDemo" checked> 无音频时使用内置 Web Audio 节拍演示（不依赖外部音频资产）</div>
+      <div id="audioMeta" class="muted">未上传音频：将使用内置节拍演示，默认时长 32 秒。</div>
+      <div id="waveWrap"><canvas id="wave"></canvas></div>
+    </div>
+
+    <div class="card">
+      <h3>播放控制</h3>
+      <div class="row">
+        <button class="btn" id="arrPlayBtn">▶ 播放</button>
+        <button class="btn secondary" id="arrPauseBtn">⏸ 暂停</button>
+      </div>
+      <input type="range" id="arrProgress" min="0" max="32" step="0.05" value="0">
+      <div class="row">
+        <select id="arrSpeed">
+          <option value="0.5">0.5×</option>
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5×</option>
+        </select>
+        <div class="muted" id="arrTime">0.0s / 32.0s</div>
+      </div>
+      <div class="row">
+        <select id="arrPathMode">
+          <option value="line" selected>直线路径</option>
+          <option value="bezier">贝塞尔曲线路径</option>
+        </select>
+        <button class="btn secondary small" id="autoAvoidBtn">基础碰撞避让</button>
+      </div>
+      <div class="chk"><input type="checkbox" id="chkGhost" checked> 显示 Ghost Path 站位残影</div>
+      <div class="chk"><input type="checkbox" id="chkPaths" checked> 显示移动路径预览</div>
+      <div class="chk"><input type="checkbox" id="chkCollide" checked> 碰撞 / 过近提示</div>
+    </div>
+
+    <div class="card">
+      <h3>队形关键帧时间轴</h3>
+      <div class="row">
+        <select id="presetSel">
+          <option value="row">一字横排</option>
+          <option value="columns">两列纵队</option>
+          <option value="circle">圆形</option>
+          <option value="triangle">三角形</option>
+          <option value="vshape">V 字队形</option>
+          <option value="grid">方阵</option>
+          <option value="diamond">菱形</option>
+        </select>
+        <button class="btn secondary small" id="applyPresetBtn">应用到所选队形</button>
+      </div>
+      <div id="frameList"></div>
+      <div class="row">
+        <button class="btn secondary small" id="addFrameBtn">＋ 新增队形</button>
+        <button class="btn secondary small" id="copyFrameBtn">复制所选</button>
+        <button class="btn secondary small" id="delFrameBtn">删除所选</button>
+      </div>
+      <button class="btn" id="aiCandidateBtn">AI 辅助生成候选队形（教师再筛选）</button>
+      <p class="muted">候选仅为算法建议，需教师在舞台上调整、并由学生实地排演验证后采用。</p>
+    </div>
+  </section>
+
+  <!-- ============ 教师端 ============ -->
+  <section id="tab-teacher" class="hidden">
+    <div class="card">
+      <h2>班级学情看板</h2>
+      <p class="muted">数据来自本机保存的学生练习记录（原型阶段为单机版）。</p>
+      <div id="statSummary"></div>
+    </div>
+    <div class="card">
+      <h2>常见错误部位热力（次数）</h2>
+      <div id="heatmap"></div>
+    </div>
+    <div class="card">
+      <h2>练习记录</h2>
+      <table><thead><tr><th>学生</th><th>动作</th><th>综合</th><th>节奏</th><th>时间</th></tr></thead>
+      <tbody id="records"></tbody></table>
+      <button class="btn secondary" id="exportBtn">导出 CSV</button>
+      <button class="btn secondary" id="clearBtn">清空本机数据</button>
+    </div>
+  </section>
+
+  <!-- ============ 关于 ============ -->
+  <section id="tab-about" class="hidden">
+    <div class="card">
+      <h2>实现边界标注（决赛演示口径）</h2>
+      <h3><span class="tag green">已完成</span> 主场景：街舞（本机真机验证）</h3>
+      <p class="muted">
+        视频上传 / 现场拍摄、MediaPipe 关键点提取、DTW 动作对齐、
+        完成度 / 幅度 / 力度 / 节奏四维过程性评价、关节纠错建议、
+        本机练习记录与 CSV 导出。
+      </p>
+      <h3><span class="tag purple">练习项目</span> 健美操与啦啦操</h3>
+      <p class="muted">
+        两类项目保留练习入口，并已补充基础练习动作。教师可上传对应示范视频建立参考轨迹；
+        动作评分阈值与教学反馈仍应结合教学实际校验。
+      </p>
+      <h3><span class="tag purple">二期规划</span>（当前未实现，仅列方向）</h3>
+      <p class="muted">
+        1. 艺术体操器械识别（器械轨迹与持械动作评估）；<br>
+        2. 啦啦操托举、翻腾、金字塔等难度动作的识别与安全评估。<br>
+        （除上述方向外，其余能力均不在当前版本承诺范围内。）
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>离线 / 联网说明（诚实标注）</h2>
+      <p class="muted">
+        · <b>本地原型已内置</b>视觉运行库（<code>vendor/</code>）、WASM 推理文件与姿态模型（<code>models/</code>），
+        连同队形创编、内置节拍、预置队形与演示样例一起，<b>断网时可进行真实视频识别</b>，不依赖外部音频或模型资产。<br>
+        · <b>公网发布口径</b>：若线上发布包未随包携带上述本地运行库与模型，则该环境仍需联网从 CDN 加载；
+        发布前请核对资源是否随包携带，不在未携带模型的环境宣称离线识别可用。<br>
+        · 视频与关键点均在本机处理，不上传业务服务器；本原型无需后端业务服务。
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>技术路线</h2>
+      <p class="muted">
+        姿态估计：MediaPipe Pose Landmarker（33 关键点，端侧推理）<br>
+        动作比对：动态时间规整 DTW，消除速度快慢差异<br>
+        评分维度：完成度 / 幅度 / 力度 / 节奏契合度<br>
+        纠错生成：规则引擎 + 教学知识库（可扩展大模型 RAG）<br>
+        队形创编：俯视舞台 + 关键帧插值（直线 / 贝塞尔曲线）+ 基础碰撞提示
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>使用说明</h2>
+      <p class="muted">
+        1. 本地原型已内置姿态模型与运行库，可离线识别；公网版本若未携带本地包，首次使用需联网加载。<br>
+        2. 拍摄时全身入镜，光线充足，手机固定，横向拍摄效果最佳。<br>
+        3. 系统输出为 AI 辅助诊断建议，最终成绩由教师评定；队形候选须经实地排演验证。
+      </p>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+/* 视觉运行库与模型采用动态加载：本地 vendor/ 优先，缺失再回退 CDN / 官方模型地址。
+   顶部不做静态 import，避免 CDN 不可达时整个模块（含导航）失效。 */
+let PoseLandmarker=null, FilesetResolver=null;
+
+/* ---------------- 动作库（知识库） ----------------
+   动作按项目与类别筛选；所有动作仍需上传教师示范视频后使用。 */
+const MOVES = [
+  // 街舞主场景
+  {id:"bounce", project:"street", verified:true, name:"Bounce 弹跳", style:"Hip-hop",
+   desc:"双膝微屈，跟随节拍上下弹动，重心稳定，膝盖与脚尖方向一致。",
+   keyJoints:["左膝","右膝","左髋","右髋"]},
+  {id:"step_touch", project:"street", verified:true, name:"Step Touch 侧点步", style:"Hip-hop 基础",
+   desc:"侧向迈步＋并步点地，重心左右转移，膝盖保持缓冲。",
+   keyJoints:["左膝","右膝","左踝","右踝"]},
+  {id:"kick_step", project:"street", verified:true, name:"Kick Step 踢步", style:"Hip-hop 基础",
+   desc:"单腿前踢＋换步，支撑腿微屈，踢腿直而不僵。",
+   keyJoints:["左膝","右膝","左髋","右髋"]},
+  {id:"arm_wave", project:"street", verified:true, name:"Arm Wave 手臂波浪", style:"Popping 基础",
+   desc:"肩→肘→腕依次传递，波浪连贯，另一臂保持控制。",
+   keyJoints:["左肘","右肘","左肩","右肩"]},
+  {id:"shoulder_iso", project:"street", verified:true, name:"肩部 Isolation", style:"Jazz / Hip-hop",
+   desc:"肩膀独立前后或上下运动，躯干保持稳定不跟晃。",
+   keyJoints:["左肩","右肩","左髋","右髋"]},
+  {id:"rock", project:"street", name:"Rock 摇摆", style:"Hip-hop 基础",
+   desc:"在 Bounce 基础上配合节拍前后或左右摆动身体，重心转换自然，躯干放松而稳定。",
+   keyJoints:["左髋","右髋","左膝","右膝"]},
+  {id:"running_man", project:"street", name:"Running Man 跑步人", style:"Hip-hop 元素",
+   desc:"双脚交替抬腿并向后滑动，配合手臂摆动形成跑步感，重心稳定，脚步贴合节拍。",
+   keyJoints:["左膝","右膝","左髋","右髋"]},
+  {id:"skate", project:"street", name:"Skate 滑行", style:"Hip-hop 基础",
+   desc:"重心在左右脚之间切换，脚步侧向滑出并配合身体律动，膝盖微屈，动作连贯。",
+   keyJoints:["左髋","右髋","左膝","右膝"]},
+
+  // 健美操练习动作
+  {id:"aerobic_step", project:"aerobic", name:"踏步 March", style:"健美操基础",
+   desc:"双脚交替踏步，摆臂自然，膝盖保持缓冲，脚步落点跟随节拍。",
+   keyJoints:["左膝","右膝","左髋","右髋"]},
+  {id:"aerobic_step_touch", project:"aerobic", name:"并步 Step Touch", style:"健美操基础",
+   desc:"侧向迈步后并步点地，重心左右转移，动作连贯且落地轻稳。",
+   keyJoints:["左膝","右膝","左踝","右踝"]},
+  {id:"aerobic_knee_lift", project:"aerobic", name:"提膝 Knee Lift", style:"健美操基础",
+   desc:"支撑腿微屈，另一腿提膝至舒适高度，躯干保持稳定，左右交替完成。",
+   keyJoints:["左膝","右膝","左髋","右髋"]},
+  {id:"aerobic_jumping_jack", project:"aerobic", name:"开合跳 Jumping Jack", style:"健美操基础",
+   desc:"双脚开合与手臂上举协调配合，落地前脚掌缓冲，保持节奏与身体对中。",
+   keyJoints:["左肩","右肩","左膝","右膝"]},
+  {id:"aerobic_v_step", project:"aerobic", name:"V Step V字步", style:"健美操基础",
+   desc:"双脚依次向前外侧迈步形成 V 字，再退回起始位置，落地缓冲，重心转换清晰。",
+   keyJoints:["左膝","右膝","左踝","右踝"]},
+
+  // 啦啦操练习动作
+  {id:"cheer_high_v", project:"cheer", name:"高举V", style:"啦啦操手位",
+   desc:"双臂斜上举形成 V 字，肩部下沉，手臂伸直，手腕保持线条清晰。",
+   keyJoints:["左肩","右肩","左肘","右肘"]},
+  {id:"cheer_l_motion", project:"cheer", name:"L 字手位", style:"啦啦操手位",
+   desc:"一臂向上伸直，另一臂侧平举形成 L 字，双臂到位、左右线条清楚，躯干保持稳定。",
+   keyJoints:["左肩","右肩","左肘","右肘"]},
+  {id:"cheer_low_v", project:"cheer", name:"低举V", style:"啦啦操手位",
+   desc:"双臂斜下举形成低 V 字，肘部伸直，肩部放松，左右手位保持对称。",
+   keyJoints:["左肩","右肩","左肘","右肘"]},
+  {id:"cheer_t_motion", project:"cheer", name:"T 字手位", style:"啦啦操手位",
+   desc:"双臂侧平举形成 T 字，手臂与肩线一致，手腕不松垮，躯干保持直立。",
+   keyJoints:["左肩","右肩","左肘","右肘"]},
+  {id:"cheer_touchdown", project:"cheer", name:"Touchdown 上冲手位", style:"啦啦操手位",
+   desc:"双臂向上伸直并与肩同宽，避免耸肩，保持腕、肘、肩线条与身体中线稳定。",
+   keyJoints:["左肩","右肩","左肘","右肘"]},
+];
+
+const MOVE_CATEGORIES = {
+  bounce:"律动类", rock:"律动类",
+  arm_wave:"手臂类", shoulder_iso:"手臂类",
+  step_touch:"脚步类", kick_step:"脚步类", running_man:"脚步类", skate:"脚步类",
+  aerobic_step:"脚步类", aerobic_step_touch:"脚步类", aerobic_knee_lift:"脚步类",
+  aerobic_v_step:"脚步类", aerobic_jumping_jack:"跳跃类",
+  cheer_high_v:"手臂类", cheer_l_motion:"手臂类", cheer_low_v:"手臂类",
+  cheer_t_motion:"手臂类", cheer_touchdown:"手臂类"
+};
+MOVES.forEach(m=>m.category=MOVE_CATEGORIES[m.id]);
+MOVES.push(
+  {id:"cabbage_patch", project:"street", category:"手臂类", name:"Cabbage Patch 卷心菜", style:"Hip-hop 元素",
+   desc:"双臂在体前做交替绕动并配合 Bounce，肩膀放松，手臂轨迹连贯，避免耸肩。",
+   keyJoints:["左肩","右肩","左肘","右肘"]},
+  {id:"roger_rabbit", project:"street", category:"脚步类", name:"Roger Rabbit 罗杰兔", style:"Hip-hop 元素",
+   desc:"单脚支撑时另一脚向后抬起，再交换重心与脚步，配合手臂摆动保持节拍。",
+   keyJoints:["左膝","右膝","左髋","右髋"]},
+  {id:"criss_cross", project:"street", category:"跳跃类", name:"Criss Cross 交叉跳", style:"Hip-hop 元素",
+   desc:"小幅度起跳并完成双脚交叉与打开，前脚掌落地、膝盖缓冲，先慢速低幅度练习。",
+   keyJoints:["左膝","右膝","左踝","右踝"]},
+
+  {id:"aerobic_arm_circle", project:"aerobic", category:"手臂类", name:"手臂绕环 Arm Circle", style:"健美操手臂",
+   desc:"双臂向前或向后绕环，肩部下沉，躯干保持稳定，左右动作幅度尽量一致。",
+   keyJoints:["左肩","右肩","左肘","右肘"]},
+  {id:"aerobic_mambo", project:"aerobic", category:"脚步类", name:"Mambo 曼波步", style:"健美操基础",
+   desc:"一脚向前点踏并回位，再换另一脚，重心前后转换清楚，膝盖保持自然缓冲。",
+   keyJoints:["左膝","右膝","左踝","右踝"]},
+  {id:"aerobic_knee_jump", project:"aerobic", category:"跳跃类", name:"吸腿跳 Knee Jump", style:"健美操跳跃",
+   desc:"小幅度起跳后单腿吸起，支撑腿微屈，前脚掌落地缓冲，先低幅度练习再逐步加快。",
+   keyJoints:["左膝","右膝","左髋","右髋"]},
+
+  {id:"cheer_k_motion", project:"cheer", category:"手臂类", name:"K 字手位", style:"啦啦操手位",
+   desc:"一臂斜上举，另一臂斜下举形成 K 字线条，双臂到位，肩部稳定，左右方向清楚。",
+   keyJoints:["左肩","右肩","左肘","右肘"]},
+  {id:"cheer_side_lunge", project:"cheer", category:"脚步类", name:"侧弓步 Side Lunge", style:"啦啦操基础",
+   desc:"一脚向侧方迈出并屈膝，另一腿伸直，膝盖与脚尖同向，躯干保持稳定。",
+   keyJoints:["左膝","右膝","左髋","右髋"]},
+  {id:"cheer_straight_jump", project:"cheer", category:"跳跃类", name:"原地纵跳 Straight Jump", style:"啦啦操跳跃",
+   desc:"双腿并拢小幅度纵跳，起跳与落地节奏清晰，前脚掌着地并屈膝缓冲，先低幅度练习。",
+   keyJoints:["左膝","右膝","左踝","右踝"]}
+);
+const CATEGORY_ORDER = ["律动类","手臂类","脚步类","跳跃类"];
+const JOINT_MAP = { // 名称 -> [a,b,c] 关键点索引（角 b）
+  "左肘":[11,13,15],"右肘":[12,14,16],
+  "左肩":[13,11,23],"右肩":[14,12,24],
+  "左髋":[11,23,25],"右髋":[12,24,26],
+  "左膝":[23,25,27],"右膝":[24,26,28],
+  "左踝":[25,27,31],"右踝":[26,28,32],
+};
+const ADVICE = {
+  "左膝":"左膝屈伸幅度不足：练习时想象坐在高脚凳上再弹起，保持膝盖与脚尖同向，先慢速对镜完成 8 拍 ×4 组。",
+  "右膝":"右膝屈伸幅度不足：注意重心下沉时右膝主动缓冲，避免锁死关节，配合节拍做半蹲弹动练习。",
+  "左髋":"左侧重心转移不明显：练习左右移重心时，让髋部主动推出，可对镜观察裤线水平变化。",
+  "右髋":"右侧重心转移不明显：尝试将身体重量完全交给支撑腿再换步，避免双脚平均受力。",
+  "左肘":"左手臂角度与示范偏差较大：先分解练习肩—肘—腕的位置，再串联，注意大臂带动小臂。",
+  "右肘":"右手臂角度与示范偏差较大：检查是否耸肩代偿，保持颈部放松后再做动作。",
+  "左肩":"左肩参与度不足或躯干跟晃：做 Isolation 时刻意固定髋部，可用双手扶髋限制代偿。",
+  "右肩":"右肩参与度不足或躯干跟晃：对镜练习单肩前后打点，另一肩保持静止，8 拍 ×4 组。",
+  "左踝":"左脚落点与示范不一致：先用地面标记确定站位，再逐渐加快速度。",
+  "右踝":"右脚落点与示范不一致：注意并步时脚掌轻点地，重心不要过早转移。",
+};
+
+/* ---------------- 工具函数 ---------------- */
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){ try{return JSON.parse(localStorage.getItem(k))??d}catch{return d} },
+  set(k,v){ localStorage.setItem(k,JSON.stringify(v)) }
+};
+let records = store.get("wdp_records",[]);
+let refs = store.get("wdp_refs",{});   // moveId -> {frames:[...]} 示范特征
+let landmarker=null, currentMove=null, stuFile=null;
+let currentProj="street";
+let tsOffset=0; // detectForVideo 要求时间戳全局递增，跨视频不能归零
+let busy=false; // 提取期间禁止并发操作
+function setBusy(b){ busy=b;
+  for(const id of ["refFile","stuFile","camFile","analyzeBtn","recordBtn"])
+    if($(id)) $(id).disabled=b;
+  if(!b) checkReady();
+}
+
+async function loadVisionBundle(){
+  if(PoseLandmarker&&FilesetResolver) return;
+  const candidates=[
+    "./vendor/vision_bundle.mjs",
+    "https://fastly.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs",
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs",
+  ];
+  let mod=null,lastErr=null;
+  for(const url of candidates){
+    try{ mod=await import(url); break; }
+    catch(e){ lastErr=e; console.warn("视觉运行库加载失败:",url,e); }
+  }
+  if(!mod) throw new Error("视觉运行库加载失败（本地包与 CDN 均不可达）："+(lastErr&&lastErr.message||""));
+  PoseLandmarker=mod.PoseLandmarker; FilesetResolver=mod.FilesetResolver;
+}
+
+async function ensureModel(){
+  if(landmarker) return;
+  $("status").textContent="正在加载姿态识别模型（本地包优先）…";
+  await loadVisionBundle();
+  const wasmCandidates=[
+    "vendor/wasm",
+    "https://fastly.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm",
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm",
+  ];
+  let vision=null,lastWasm=null;
+  for(const w of wasmCandidates){
+    try{ vision=await FilesetResolver.forVisionTasks(w); break; }
+    catch(e){ lastWasm=e; console.warn("WASM 加载失败:",w,e); }
+  }
+  if(!vision) throw new Error("推理 WASM 加载失败："+(lastWasm&&lastWasm.message||""));
+  const localModel="models/pose_landmarker_lite.task";
+  const remoteModel="https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+  const attempts=[
+    {model:localModel,delegate:"GPU"},{model:localModel,delegate:"CPU"},
+    {model:remoteModel,delegate:"GPU"},{model:remoteModel,delegate:"CPU"},
+  ];
+  let lastModel=null;
+  for(const attempt of attempts){
+    try{
+      landmarker=await PoseLandmarker.createFromOptions(vision,{
+        baseOptions:{modelAssetPath:attempt.model,delegate:attempt.delegate},
+        runningMode:"VIDEO",numPoses:1,
+        minPoseDetectionConfidence:0.3,minPosePresenceConfidence:0.3,minTrackingConfidence:0.3});
+      console.log("姿态模型已加载:",attempt.model,attempt.delegate);
+      break;
+    }catch(e){ lastModel=e; console.warn("模型加载失败:",attempt.model,attempt.delegate,e); landmarker=null; }
+  }
+  if(!landmarker) throw new Error("姿态模型加载失败（GPU/CPU均已尝试）："+(lastModel&&lastModel.message||""));
+}
+
+/* 从视频提取角度特征序列（每秒采样 sampleFps 帧） */
+async function extractFeatures(file, sampleFps=8){
+  await ensureModel();
+  const url=URL.createObjectURL(file);
+  const v=document.createElement("video");
+  v.src=url; v.muted=true; v.playsInline=true;
+  await new Promise((r,j)=>{v.onloadedmetadata=r;v.onerror=()=>j(new Error("视频无法读取，可能是不支持的编码格式"));});
+  const dur=v.duration;
+  if(!isFinite(dur)||dur<=0){URL.revokeObjectURL(url);throw new Error("视频时长读取失败，请转换为 H.264 编码的 MP4 后重试");}
+  const frames=[];let sampled=0, detected=0, decodeFail=false;
+  // 用 canvas 作为检测输入，避免隐藏的 video 元素不触发解码的问题
+  const cv=document.createElement("canvas");
+  const ctx=cv.getContext("2d",{willReadFrequently:true});
+  for(let t=0;t<dur;t+=1/sampleFps){
+    await new Promise(r=>{v.onseeked=r;v.currentTime=t;});
+    // 等待目标帧真正就绪，避免seek事件先于解码完成
+    await new Promise(r=>{
+      if(v.requestVideoFrameCallback){let done=false;
+        v.requestVideoFrameCallback(()=>{if(!done){done=true;r();}});
+        setTimeout(()=>{if(!done){done=true;r();}},120);
+      } else setTimeout(r,60);
+    });
+    sampled++;
+    if(v.videoWidth===0||v.videoHeight===0){decodeFail=true;break;}
+    if(cv.width!==v.videoWidth||cv.height!==v.videoHeight){
+      cv.width=v.videoWidth;cv.height=v.videoHeight;
+    }
+    ctx.drawImage(v,0,0,cv.width,cv.height);
+    let res;
+    try{ res=landmarker.detectForVideo(cv, tsOffset+Math.round(t*1000)); }catch(e){ console.warn("detect error",e); continue; }
+    if(!res.landmarks || !res.landmarks.length) continue;
+    detected++;
+    const lm=res.landmarks[0];
+    const feat={};
+    for(const [name,[a,b,c]] of Object.entries(JOINT_MAP)){
+      feat[name]=angle(lm[a],lm[b],lm[c]);
+    }
+    feat["肩宽"]=dist(lm[11],lm[12]);
+    feat["重心高度"]=1-(lm[23].y+lm[24].y)/2; // 髋部高度近似重心
+    frames.push({t,feat});
+  }
+  URL.revokeObjectURL(url);
+  tsOffset += Math.round(dur*1000)+1000;
+  console.log(`extractFeatures: 采样${sampled}帧, 检出${detected}帧`);
+  if(decodeFail) throw new Error("视频无法解码（可能是 HEVC/H.265 格式）。请在手机相机设置中改为「兼容性最佳」，或用剪映导出为 H.264 的 MP4 后重试");
+  if(frames.length<5){
+    if(detected===0) throw new Error(`采样 ${sampled} 帧均未检测到人体。请检查：①全身入镜且人物占画面 2/3 以上 ②光线充足不逆光 ③画面中只有一个人。若均符合，请把视频发给开发者排查编码问题`);
+    throw new Error(`采样 ${sampled} 帧仅 ${detected} 帧识别到人体，有效数据不足。建议人物更大、背景更简洁、减少遮挡后重拍`);
+  }
+  return frames;
+}
+function angle(a,b,c){
+  const v1={x:a.x-b.x,y:a.y-b.y}, v2={x:c.x-b.x,y:c.y-b.y};
+  const dot=v1.x*v2.x+v1.y*v2.y;
+  const m=Math.hypot(v1.x,v1.y)*Math.hypot(v2.x,v2.y)||1e-6;
+  return Math.acos(Math.max(-1,Math.min(1,dot/m)))*180/Math.PI;
+}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+
+/* DTW 对齐（单维或多维序列） */
+function dtwPath(s,t,joints=Object.keys(JOINT_MAP)){
+  const n=s.length,m=t.length,INF=1e18;
+  const D=Array.from({length:n+1},()=>new Float64Array(m+1).fill(INF));
+  D[0][0]=0;
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){
+    D[i][j]=cost(s[i-1],t[j-1],joints)+Math.min(D[i-1][j],D[i][j-1],D[i-1][j-1]);
+  }
+  // 回溯
+  let i=n,j=m;const pairs=[];
+  while(i>0&&j>0){
+    pairs.push([i-1,j-1]);
+    const a=D[i-1][j-1],b=D[i-1][j],c=D[i][j-1];
+    if(a<=b&&a<=c){i--;j--}else if(b<=c){i--}else{j--}
+  }
+  return pairs.reverse();
+}
+function cost(a,b,joints){
+  let s=0,k=0;
+  for(const name of joints){
+    if(a[name]!=null&&b[name]!=null){s+=Math.abs(a[name]-b[name]);k++;}
+  }
+  return k?s/k:999;
+}
+
+
+/* 分类评价原型参数：权重用于演示分类侧重点，需结合教师示范与真实课堂校准 */
+const EVAL_PROFILES={
+  "律动类":{
+    weights:{completion:.30,amplitude:.20,power:.10,rhythm:.40},
+    focus:"重心律动、重拍落点与节奏稳定性",
+    advice:"先以膝盖缓冲维持稳定 Bounce，再跟随重拍调整重心起伏，避免只追求动作速度。"
+  },
+  "手臂类":{
+    weights:{completion:.35,amplitude:.30,power:.10,rhythm:.25},
+    focus:"肩、肘的到位程度、活动幅度与左右协调",
+    advice:"先对照示范确认手位和关节角度，再练习左右协调；保持肩颈放松，不盲目追求大幅度。"
+  },
+  "脚步类":{
+    weights:{completion:.30,amplitude:.20,power:.15,rhythm:.35},
+    focus:"髋、膝、踝动作、重心转换与脚步踩点",
+    advice:"先慢速确认脚步顺序和支撑腿，再跟随节拍练习；每次落脚后检查重心是否稳定。"
+  },
+  "跳跃类":{
+    weights:{completion:.35,amplitude:.20,power:.20,rhythm:.25},
+    focus:"膝、踝角度变化、动作幅度与节奏配合",
+    advice:"先低幅度练习，落地时膝踝屈曲缓冲并控制空间；本原型不将通用姿态数据解释为安全评分。"
+  }
+};
+function evalProfile(move){return EVAL_PROFILES[move.category]||EVAL_PROFILES["脚步类"];}
+
+/* 评分 */
+function evaluate(ref,stu,move){
+  const profile=evalProfile(move);
+  const selected=(move.keyJoints&&move.keyJoints.length?move.keyJoints:Object.keys(JOINT_MAP))
+    .filter(j=>JOINT_MAP[j]);
+  const joints=selected.length?selected:Object.keys(JOINT_MAP);
+  const pairs=dtwPath(ref.map(f=>f.feat),stu.map(f=>f.feat),joints);
+  const dev={};
+  for(const j of joints)dev[j]=[];
+  for(const [ri,si] of pairs){
+    for(const j of joints)dev[j].push(Math.abs(ref[ri].feat[j]-stu[si].feat[j]));
+  }
+  // 完成度：关注关节的平均角度偏差 -> 0-100
+  const avgDev=joints.reduce((s,j)=>s+mean(dev[j]),0)/joints.length;
+  const completion=clamp(100-avgDev*1.4,0,100);
+  // 幅度：关注关节的活动范围比
+  let ampSum=0,ampN=0;
+  for(const j of joints){
+    const rRange=range(ref.map(f=>f.feat[j]));
+    const sRange=range(stu.map(f=>f.feat[j]));
+    if(rRange>5){ampSum+=clamp(sRange/rRange,0,1.2);ampN++;}
+  }
+  const amplitude=clamp((ampN?ampSum/ampN:0)*100,0,100);
+  // 力度与节奏沿用已有可解释指标，不新增未经验证的评分维度
+  const rVel=peakVel(ref,joints),sVel=peakVel(stu,joints);
+  const power=clamp(rVel?(sVel/rVel)*100:0,0,100);
+  const rhythm=rhythmScore(ref.map(f=>f.feat["重心高度"]),stu.map(f=>f.feat["重心高度"]));
+  const w=profile.weights;
+  const total=Math.round(completion*w.completion+amplitude*w.amplitude+power*w.power+rhythm*w.rhythm);
+  const jointScores=joints.map(j=>({joint:j,dev:mean(dev[j])}))
+    .sort((a,b)=>b.dev-a.dev).slice(0,3).filter(x=>x.dev>12);
+  return {total,completion:Math.round(completion),amplitude:Math.round(amplitude),
+    power:Math.round(power),rhythm:Math.round(rhythm),jointScores,
+    category:move.category,evaluationFocus:profile.focus,categoryAdvice:profile.advice};
+}
+
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const range=a=>Math.max(...a)-Math.min(...a);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function peakVel(frames,joints=["左膝","右膝","左肘","右肘"]){
+  let peaks=[];
+  for(const j of joints){
+    const v=frames.map(f=>f.feat[j]);
+    let p=0;
+    for(let i=1;i<v.length;i++)p=Math.max(p,Math.abs(v[i]-v[i-1]));
+    peaks.push(p);
+  }
+  return mean(peaks);
+}
+function rhythmScore(r,s){
+  // 归一化互相关，峰值越高说明律动模式越一致
+  const n=Math.min(r.length,s.length);
+  if(n<6)return 50;
+  const mr=mean(r),ms=mean(s);
+  let num=0,dr=0,ds=0;
+  for(let i=0;i<n;i++){
+    const a=r[i]-mr,b=s[i]-ms;
+    num+=a*b;dr+=a*a;ds+=b*b;
+  }
+  const corr=num/(Math.sqrt(dr*ds)||1e-6);
+  return Math.round(clamp((corr+1)/2*100,0,100));
+}
+
+/* ---------------- UI 逻辑 ---------------- */
+let currentCategory="全部";
+function renderMoveCategories(){
+  const box=$("moveCategoryTabs");box.innerHTML="";
+  const available=CATEGORY_ORDER.filter(cat=>MOVES.some(m=>m.project===currentProj&&m.category===cat));
+  for(const cat of ["全部",...available]){
+    const b=document.createElement("button");
+    const count=cat==="全部"?MOVES.filter(m=>m.project===currentProj).length
+      :MOVES.filter(m=>m.project===currentProj&&m.category===cat).length;
+    b.textContent=`${cat} ${count}`;b.classList.toggle("active",cat===currentCategory);
+    b.dataset.category=cat;
+    b.onclick=()=>{currentCategory=cat;renderMoveCategories();renderMoves();};
+    box.appendChild(b);
+  }
+}
+function renderMoves(){
+  $("moveList").innerHTML="";
+  const list=MOVES.filter(m=>m.project===currentProj&&(currentCategory==="全部"||m.category===currentCategory));
+  for(const m of list){
+    const b=document.createElement("button");
+    b.className="move-btn";
+    const tagCls="blue";
+      b.innerHTML=`<b>${m.name}</b> <span class="tag ${tagCls}">${m.style}</span> <span class="tag gray">${m.category}</span><small>${m.desc}</small>`;
+    b.onclick=()=>openMove(m);
+    $("moveList").appendChild(b);
+  }
+}
+/* 项目选择：保留街舞、健美操与啦啦操练习入口 */
+document.querySelectorAll("#projTabs button").forEach(btn=>{
+  btn.onclick=()=>{
+    currentProj=btn.dataset.proj;
+    document.querySelectorAll("#projTabs button").forEach(x=>x.classList.toggle("active",x===btn));
+    // 切项目后回到动作列表，避免跨项目示范特征串用
+    $("moveListCard").classList.remove("hidden");
+    $("setupCard").classList.add("hidden");
+    $("resultCard").classList.add("hidden");
+    currentMove=null; stuFile=null; currentCategory="全部";
+    renderMoveCategories();renderMoves();
+  };
+});
+/* 联网 / 离线状态指示（本地包已内置模型，断网可真实识别；公网包未携带模型时另议） */
+function refreshNet(){
+  const online=navigator.onLine;
+  const badge=$("netBadge");
+  badge.textContent=online?"● 联网（可真实识别）":"● 离线（本地包优先）";
+  badge.style.background=online?"rgba(34,197,94,.35)":"rgba(100,116,139,.35)";
+  $("offlineNotice").hidden=online;
+}
+window.addEventListener("online",refreshNet);
+window.addEventListener("offline",refreshNet);
+refreshNet();
+/* 离线演示样例：不调用模型，仅展示评价报告流程 */
+$("demoSampleBtn").onclick=()=>{
+  const street=MOVES.find(m=>m.project==="street")||MOVES[0];
+  const demo={name:"演示样例（离线）",move:street.name,moveId:street.id,
+    category:street.category,evaluationFocus:"",categoryAdvice:"",
+    total:82,completion:84,amplitude:78,power:80,rhythm:85,
+    jointScores:[{joint:"右膝",dev:14.2}],time:Date.now()};
+  records.push(demo); store.set("wdp_records",records);
+  showResult(demo); renderTeacher();
+};
+function openMove(m){
+  currentMove=m;
+  $("moveListCard").classList.add("hidden");
+  $("setupCard").classList.remove("hidden");
+  $("setupTitle").textContent=m.name;
+  $("moveDesc").textContent=m.desc;
+  const profile=evalProfile(m);
+  $("evalFocus").textContent=`${m.category}评价侧重点：${profile.focus}。关注关节：${m.keyJoints.join("、")}。分类权重为原型参数，需结合教师示范校准。`;
+  $("refState").textContent=refs[m.id]?`已上传（${refs[m.id].length} 帧特征）`:"未上传";
+  checkReady();
+}
+function checkReady(){
+  $("analyzeBtn").disabled=busy||!(currentMove&&refs[currentMove.id]&&stuFile);
+}
+$("refFile").onchange=async e=>{
+  const f=e.target.files[0];if(!f||busy)return;
+  setBusy(true);
+  try{
+    $("status").textContent="正在提取教师示范特征…";
+    refs[currentMove.id]=await extractFeatures(f);
+    store.set("wdp_refs",refs);
+    $("refState").textContent=`已上传（${refs[currentMove.id].length} 帧特征）`;
+    $("status").textContent="示范基准已保存 ✓";
+  }catch(err){$("status").textContent="示范视频解析失败："+err.message;}
+  setBusy(false);
+};
+$("stuFile").onchange=e=>{loadStu(e.target.files[0]);};
+$("camFile").onchange=e=>{loadStu(e.target.files[0]);};
+$("recordBtn").onclick=()=>$("camFile").click();
+function loadStu(f){
+  if(!f)return;
+  stuFile=f;
+  $("preview").src=URL.createObjectURL(f);
+  $("preview").classList.remove("hidden");
+  checkReady();
+}
+$("analyzeBtn").onclick=async()=>{
+  if(busy)return;
+  setBusy(true);
+  try{
+    $("analyzeBtn").disabled=true;
+    $("status").textContent="正在分析学生动作…";
+    const stu=await extractFeatures(stuFile);
+    $("status").textContent="正在进行 DTW 对齐与评分…";
+    await new Promise(r=>setTimeout(r,30));
+    const res=evaluate(refs[currentMove.id],stu,currentMove);
+    const name=$("stuName").value.trim()||"未命名";
+    const rec={name,move:currentMove.name,moveId:currentMove.id,...res,time:Date.now()};
+    records.push(rec);store.set("wdp_records",records);
+    showResult(rec);
+  }catch(err){
+    $("status").textContent="分析失败："+err.message;
+  }
+  setBusy(false);
+};
+function colorFor(s){return s>=85?"#16a34a":s>=70?"#2563eb":s>=60?"#f59e0b":"#dc2626";}
+function showResult(r){
+  $("setupCard").classList.add("hidden");
+  $("resultCard").classList.remove("hidden");
+  $("totalScore").textContent=r.total;
+  $("ring").style.background=colorFor(r.total);
+  const dims=[["完成度（角度偏差）",r.completion],["幅度（活动范围）",r.amplitude],
+              ["力度（角速度峰值）",r.power],["节奏契合度",r.rhythm]];
+  $("dims").innerHTML=dims.map(([k,v])=>`
+    <div class="dim"><div class="lab"><span>${k}</span><b>${v}</b></div>
+    <div class="bar"><i style="width:${v}%;background:${colorFor(v)}"></i></div></div>`).join("");
+  $("resultEvalFocus").textContent=r.evaluationFocus
+    ? `${r.category}评价侧重点：${r.evaluationFocus}。分类权重为原型参数，需结合教师示范校准。`
+    : "离线演示样例仅展示报告结构，不调用模型，不代表真实识别结果。";
+  $("jointIssues").innerHTML=r.jointScores.length
+    ? r.jointScores.map(x=>`<p>· ${x.joint}：平均角度偏差 ${x.dev.toFixed(1)}°</p>`).join("")
+    : "<p>各主要关节与示范偏差均在合理范围，继续保持！</p>";
+  let fb=`【总体评价】\n本次「${r.move}」综合得分 ${r.total} 分。`;
+  fb+=r.total>=85?"动作完成质量较高，可尝试加入个人风格。\n":
+      r.total>=70?"动作框架基本正确，注意下述细节可以明显提升。\n":
+      "建议先降低速度，对照示范分解练习，再逐步跟上音乐。\n";
+  if(r.categoryAdvice)fb+=`\n【分类练习重点】\n${r.categoryAdvice}\n`;
+  fb+="\n【重点纠正】\n";
+  if(r.jointScores.length){
+    for(const x of r.jointScores){ fb+=`● ${ADVICE[x.joint]||x.joint+"需对照示范调整"}\n`; }
+  }else fb+="暂无突出问题，可增加力度与节奏表现。\n";
+  if(r.rhythm<70)fb+="\n【节奏建议】\n先用节拍器 60BPM 练习重拍落点，再恢复原速，注意动作重拍与音乐鼓点对齐。\n";
+  fb+="\n（本报告由 AI 生成，供学习参考，最终成绩由任课教师评定。）";
+  $("feedback").textContent=fb;
+  renderTeacher();
+}
+
+/* 教师端 */
+function renderTeacher(){
+  $("records").innerHTML=records.slice().reverse().map(r=>`
+    <tr><td>${r.name}</td><td>${r.move}</td>
+    <td><span class="tag" style="background:${colorFor(r.total)}">${r.total}</span></td>
+    <td>${r.rhythm}</td><td>${new Date(r.time).toLocaleString()}</td></tr>`).join("");
+  const n=records.length;
+  const avg=k=>n?Math.round(records.reduce((s,r)=>s+r[k],0)/n):0;
+  $("statSummary").innerHTML=`<p>累计练习 <b>${n}</b> 次　综合均分 <b>${avg("total")}</b>　节奏均分 <b>${avg("rhythm")}</b></p>`;
+  const heat={};
+  for(const r of records)for(const x of r.jointScores)heat[x.joint]=(heat[x.joint]||0)+1;
+  const entries=Object.entries(heat).sort((a,b)=>b[1]-a[1]);
+  $("heatmap").innerHTML=entries.length?entries.map(([j,c])=>{
+    const w=Math.min(100,c/Math.max(...entries.map(e=>e[1]))*100);
+    return `<div class="dim"><div class="lab"><span>${j}</span><b>${c} 次</b></div>
+      <div class="bar"><i style="width:${w}%;background:#dc2626"></i></div></div>`;
+  }).join(""):"<p class='muted'>暂无数据</p>";
+}
+$("exportBtn").onclick=()=>{
+  const head="学生,动作,综合,完成度,幅度,力度,节奏,时间\n";
+  const csv=head+records.map(r=>[r.name,r.move,r.total,r.completion,r.amplitude,r.power,r.rhythm,
+    new Date(r.time).toLocaleString()].join(",")).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"}));
+  a.download="练习记录.csv";a.click();
+};
+$("clearBtn").onclick=()=>{
+  if(confirm("确定清空本机全部练习记录与示范特征？")){
+    localStorage.removeItem("wdp_records");localStorage.removeItem("wdp_refs");
+    records=[];refs={};renderTeacher();
+  }
+};
+/* 页签 */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));
+  for(const t of ["practice","teacher","arrange","about"])
+    $("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab);
+  if(b.dataset.tab==="teacher")renderTeacher();
+  if(b.dataset.tab==="arrange"&&window.__arrangeRefresh)window.__arrangeRefresh();
+});
+renderMoveCategories();renderMoves();renderTeacher();
+</script>
+
+<script>
+/* ============ 队形创编模块（纯前端本地运行，断网可用；不依赖外部音频资产） ============ */
+(function(){
+  "use strict";
+  const g=id=>document.getElementById(id);
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const PALETTE=['#2563eb','#16a34a','#f59e0b','#dc2626','#7c3aed','#0ea5e9','#ec4899','#65a30d','#f97316','#14b8a6'];
+  let uid=1; const nid=()=>"id_"+(uid++);
+
+  const S={
+    members:[], frames:[], selMember:null, selFrame:null,
+    t:0, playing:false, speed:1,
+    pathMode:'line', ghost:true, showPaths:true, collide:true,
+    audioEl:null, audioUrl:null, audioDuration:32, peaks:null, audioName:"",
+    beat:{ctx:null,bpm:120,duration:32,next:0,step:0},
+    ghosts:{}, raf:0, lastTs:0, inited:false, dragging:null,
+  };
+
+  /* ---------- 预设队形（7 种，满足 ≥6） ---------- */
+  function presetPositions(kind,n){
+    const pad=0.12, out=[];
+    const P=(x,y)=>out.push({x:clamp(x,pad,1-pad),y:clamp(y,pad,1-pad)});
+    if(n<=0)return out;
+    switch(kind){
+      case 'row':
+        for(let i=0;i<n;i++)P((i+0.5)/n,0.5); break;
+      case 'columns':{
+        const c=Math.ceil(n/2);
+        for(let i=0;i<n;i++){const col=i<c?0:1,row=i%c;P(col===0?0.3:0.7,(row+0.5)/c);} break;}
+      case 'circle':
+        for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n;P(0.5+0.34*Math.cos(a),0.5+0.34*Math.sin(a));} break;
+      case 'triangle':{
+        const rows=Math.ceil((Math.sqrt(8*n+1)-1)/2); let k=0;
+        for(let r=0;r<rows&&k<n;r++){const cnt=r+1;for(let c=0;c<cnt&&k<n;c++){P(0.5+(c-(cnt-1)/2)*0.16,0.18+r*0.22);k++;}} break;}
+      case 'vshape':{
+        const half=Math.ceil(n/2);
+        for(let i=0;i<n;i++){const side=i<half?-1:1,idx=side<0?i:i-half;P(0.5+side*idx*0.16,0.2+idx*0.2);} break;}
+      case 'grid':{
+        const cols=Math.ceil(Math.sqrt(n)),rows=Math.ceil(n/cols);
+        for(let i=0;i<n;i++){const c=i%cols,r=Math.floor(i/cols);P((c+0.5)/cols,(r+0.5)/rows);} break;}
+      case 'diamond':
+        for(let i=0;i<n;i++){const a=i*2*Math.PI/n;P(0.5+0.32*Math.cos(a),0.5+0.32*Math.sin(a));} break;
+      default: for(let i=0;i<n;i++)P(0.5,0.5);
+    }
+    return out;
+  }
+
+  function makeMember(name,i){
+    return {id:nid(),name:name||"队员 "+(i+1),color:PALETTE[i%PALETTE.length],x:0.5,y:0.5};
+  }
+  function makeFrame(name,time,pos){return {id:nid(),name,time,pos:pos||{}};}
+  function defaultPos(m){return {x:m.x,y:m.y};}
+
+  function initData(){
+    const names=["1号","2号","3号","4号","5号","6号","7号","8号"];
+    S.members=names.map((n,i)=>makeMember(n,i));
+    const mk=(kind,time,name)=>{
+      const pos={}; presetPositions(kind,S.members.length).forEach((p,i)=>pos[S.members[i].id]=p);
+      return makeFrame(name,time,pos);
+    };
+    S.frames=[mk('row',0,"开场横排"),mk('circle',8,"圆形聚合"),mk('vshape',16,"V 字造型")];
+    S.selFrame=S.frames[0]; S.selMember=S.members[0];
+  }
+
+  /* ---------- 时间轴插值 ---------- */
+  const sortedFrames=()=>S.frames.slice().sort((a,b)=>a.time-b.time);
+  function lerp(a,b,k){return {x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k};}
+  function bezier(a,b,k){
+    const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1e-6;
+    const nx=-dy/len,ny=dx/len,off=Math.min(0.18,len*0.35);
+    const c1={x:a.x+dx*0.33+nx*off,y:a.y+dy*0.33+ny*off};
+    const c2={x:b.x-dx*0.33-nx*off,y:b.y-dy*0.33-ny*off};
+    const u=1-k;
+    return {x:u*u*u*a.x+3*u*u*k*c1.x+3*u*k*k*c2.x+k*k*k*b.x,
+            y:u*u*u*a.y+3*u*u*k*c1.y+3*u*k*k*c2.y+k*k*k*b.y};
+  }
+  function stateAt(t){
+    const fs=sortedFrames(); if(!fs.length)return null;
+    let prev=null,next=null;
+    for(const f of fs){ if(f.time<=t+1e-6)prev=f; if(!next&&f.time>t+1e-6)next=f; }
+    if(!prev)prev=fs[0]; if(!next)next=fs[fs.length-1];
+    let alpha=0;
+    if(next!==prev&&next.time>prev.time)alpha=clamp((t-prev.time)/(next.time-prev.time),0,1);
+    const pos={};
+    for(const m of S.members){
+      const a=prev.pos[m.id]||defaultPos(m),b=next.pos[m.id]||defaultPos(m);
+      pos[m.id]=S.pathMode==='bezier'?bezier(a,b,alpha):lerp(a,b,alpha);
+    }
+    return {pos,prev,next,alpha};
+  }
+
+  /* ---------- 碰撞 ---------- */
+  function pairDist(p,q){return Math.hypot(p.x-q.x,p.y-q.y);}
+  function collisionPairs(pos){
+    const out=[];
+    for(let i=0;i<S.members.length;i++)for(let j=i+1;j<S.members.length;j++){
+      if(pairDist(pos[S.members[i].id],pos[S.members[j].id])<0.10)out.push([S.members[i],S.members[j]]);
+    }
+    return out;
+  }
+
+  /* ---------- 舞台绘制 ---------- */
+  function canvasSize(){
+    const wrap=g('arrStageWrap'),cv=g('arrStage');
+    const w=wrap.clientWidth||300;
+    if(cv.width!==w){cv.width=w;cv.height=w;}
+    return {cv,ctx:cv.getContext('2d'),w};
+  }
+  function render(){
+    const {ctx,w}=canvasSize();
+    const P=0.06*w, X=x=>P+x*(w-2*P), Y=y=>P+y*(w-2*P);
+    ctx.clearRect(0,0,w,w);
+    ctx.strokeStyle='rgba(148,163,184,.18)';ctx.lineWidth=1;
+    for(let i=1;i<4;i++){
+      ctx.beginPath();ctx.moveTo(P,i*w/4);ctx.lineTo(w-P,i*w/4);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(i*w/4,P);ctx.lineTo(i*w/4,w-P);ctx.stroke();
+    }
+  const st=stateAt(S.t);
+  const editing=activeFrame();
+  g('editFrameMeta').textContent=editing
+    ? `正在编辑：${editing.name} · ${editing.time.toFixed(1)} 秒｜舞台时间：${S.t.toFixed(1)} 秒`
+    : "";
+  if(!st)return;
+  const {pos,prev,next}=st;
+
+    // 移动路径预览：当前关键帧 -> 下一关键帧
+    if(S.showPaths&&next&&next!==prev){
+      ctx.setLineDash([5,4]);ctx.lineWidth=1.5;
+      for(const m of S.members){
+        const a=prev.pos[m.id]||defaultPos(m),b=next.pos[m.id]||defaultPos(m);
+        ctx.strokeStyle=m.color;ctx.globalAlpha=.45;
+        ctx.beginPath();
+        if(S.pathMode==='bezier'){
+          const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1e-6;
+          const nx=-dy/len,ny=dx/len,off=Math.min(0.18,len*0.35);
+          const c1={x:a.x+dx*0.33+nx*off,y:a.y+dy*0.33+ny*off};
+          const c2={x:b.x-dx*0.33-nx*off,y:b.y-dy*0.33-ny*off};
+          ctx.moveTo(X(a.x),Y(a.y));
+          ctx.bezierCurveTo(X(c1.x),Y(c1.y),X(c2.x),Y(c2.y),X(b.x),Y(b.y));
+        }else{ctx.moveTo(X(a.x),Y(a.y));ctx.lineTo(X(b.x),Y(b.y));}
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);ctx.globalAlpha=1;
+    }
+
+    // Ghost Path 站位残影
+    if(S.ghost){
+      for(const m of S.members){
+        const trail=S.ghosts[m.id]||[];
+        trail.forEach((p,i)=>{
+          ctx.globalAlpha=(i+1)/trail.length*0.25;
+          ctx.fillStyle=m.color;
+          ctx.beginPath();ctx.arc(X(p.x),Y(p.y),w*0.018,0,Math.PI*2);ctx.fill();
+        });
+      }
+      ctx.globalAlpha=1;
+    }
+
+    const warns=S.collide?collisionPairs(pos):[];
+    const warnIds=new Set(); warns.forEach(([a,b])=>{warnIds.add(a.id);warnIds.add(b.id);});
+
+    for(let mi=0;mi<S.members.length;mi++){
+      const m=S.members[mi],p=pos[m.id],cx=X(p.x),cy=Y(p.y),r=w*0.032;
+      ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+      ctx.fillStyle=m.color;ctx.fill();
+      if(warnIds.has(m.id)){ctx.lineWidth=3;ctx.strokeStyle='#dc2626';ctx.stroke();}
+      if(S.selMember===m){ctx.lineWidth=2.5;ctx.strokeStyle='#0f172a';ctx.stroke();}
+      ctx.fillStyle='#ffffff';ctx.font=`600 ${Math.max(10,w*0.024)}px sans-serif`;
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(mi+1),cx,cy+0.5);
+      ctx.textBaseline='alphabetic';ctx.fillStyle='#0f172a';ctx.font=`${Math.max(10,w*0.032)}px sans-serif`;
+      ctx.fillText(m.name,cx,cy-r-6);
+    }
+    if(S.playing){
+      for(const m of S.members){
+        const trail=S.ghosts[m.id]||[]; trail.push({...pos[m.id]});
+        if(trail.length>8)trail.shift();
+        S.ghosts[m.id]=trail;
+      }
+    }
+  }
+
+  /* ---------- 队员 / 队形列表 ---------- */
+  function renderMembers(){
+    const box=g('memberList');box.innerHTML='';
+    S.members.forEach(m=>{
+      const row=document.createElement('div');row.className='member-chip';
+      row.innerHTML=`<span class="dot" style="background:${m.color}"></span>
+        <input type="text" value="${m.name}" style="margin:0" data-id="${m.id}">
+        <button class="btn secondary small" data-del="${m.id}">删</button>`;
+      row.onclick=e=>{ if(e.target.dataset.del)return; S.selMember=m; render(); renderMembers(); };
+      row.querySelector('input').oninput=e=>{m.name=e.target.value;};
+      row.querySelector('[data-del]').onclick=()=>removeMember(m);
+      box.appendChild(row);
+    });
+  }
+  function removeMember(m){
+    if(S.members.length<=2){alert('至少保留 2 名队员');return;}
+    S.members=S.members.filter(x=>x!==m);
+    S.frames.forEach(f=>delete f.pos[m.id]);
+    if(S.selMember===m)S.selMember=S.members[0];
+    renderMembers();render();
+  }
+  function selectFrame(f){
+    if(!f)return;
+    S.selFrame=f;seekTo(f.time);renderFrames();
+  }
+  function beginFrameEdit(){
+    if(S.playing)pause();
+    const f=activeFrame();
+    if(f)selectFrame(f);
+    return f;
+  }
+  function renderFrames(){
+    const box=g('frameList');box.innerHTML='';
+    sortedFrames().forEach(f=>{
+      const item=document.createElement('div');item.className='frame-item'+(S.selFrame===f?' active':'')+(S.playbackFrame===f?' playing':'');
+      item.innerHTML=`<div class="ft">
+        <div><b>${f.name}</b> <span class="tag gray">${f.time.toFixed(1)}s</span>${S.playbackFrame===f?' <span class="tag blue">当前播放</span>':''}</div>
+        <div class="fbtns"><button class="btn secondary small" data-jump="${f.id}">跳转</button></div></div>
+        <div class="row" style="margin-top:8px">
+          <input type="number" min="0" max="${S.audioDuration}" step="0.1" value="${f.time}" data-time="${f.id}" title="关键帧时间（秒）" aria-label="${f.name}时间（秒）" style="margin:0;max-width:130px">
+          <span class="muted">秒</span>
+        </div>
+        <div class="muted">${Object.keys(f.pos).length} 名队员站位</div>`;
+      item.onclick=()=>selectFrame(f);
+      item.querySelector('[data-jump]').onclick=e=>{e.stopPropagation();selectFrame(f);};
+      const timeInput=item.querySelector('[data-time]');
+      timeInput.onclick=e=>e.stopPropagation();
+      timeInput.onchange=e=>{
+        e.stopPropagation();
+        const value=parseFloat(e.target.value);
+        const requested=clamp(Number.isFinite(value)?value:0,0,S.audioDuration);
+        if(S.frames.some(other=>other!==f&&Math.abs(other.time-requested)<0.05)){
+          const adjusted=nextAvailableTime(requested,f);
+          alert(`该时间已有其他关键帧，已自动调整到 ${adjusted.toFixed(1)} 秒。`);
+          f.time=adjusted;
+        }else f.time=requested;
+        selectFrame(f);
+      };
+      box.appendChild(item);
+    });
+  }
+
+  /* ---------- 音频 / 节拍 ---------- */
+  function usingAudio(){return !g('useBeatDemo').checked && S.audioEl;}
+  function refreshAudioMeta(){
+    if(S.audioEl){
+      g('audioMeta').textContent=`音频：${S.audioName}（${S.audioDuration.toFixed(1)}s）——播放时队形按音乐时间轴自动切换。`;
+    }else{
+      g('audioMeta').textContent='未上传音频：使用内置 Web Audio 节拍演示（120 BPM，32s 循环），不依赖外部音频资产。';
+    }
+  g('arrProgress').max=S.audioDuration;
+  renderFrames();
+}
+  g('arrAudioFile').onchange=async e=>{
+    const f=e.target.files[0]; if(!f)return;
+    if(S.audioUrl)URL.revokeObjectURL(S.audioUrl);
+    S.audioUrl=URL.createObjectURL(f); S.audioName=f.name;
+    g('useBeatDemo').checked=false; // 已上传音频时由音乐时间轴驱动队形
+    S.audioEl=new Audio(); S.audioEl.src=S.audioUrl; S.audioEl.loop=false;
+    S.audioEl.playbackRate=S.speed;
+    S.audioEl.onloadedmetadata=()=>{S.audioDuration=S.audioEl.duration||32;refreshAudioMeta();drawWave();};
+    try{
+      const buf=await f.arrayBuffer();
+      const ctx=new (window.AudioContext||window.webkitAudioContext)();
+      const decoded=await ctx.decodeAudioData(buf);
+      const ch=decoded.getChannelData(0),bins=96,peaks=[];
+      const step=Math.floor(ch.length/bins)||1;
+      for(let i=0;i<bins;i++){let mx=0;for(let j=0;j<step;j++){const v=Math.abs(ch[i*step+j]||0);if(v>mx)mx=v;}peaks.push(mx);}
+      S.peaks=peaks; ctx.close();
+    }catch(err){S.peaks=null;}
+    refreshAudioMeta();drawWave();
+  };
+
+  function drawWave(){
+    const cv=g('wave'),wrap=g('waveWrap');const w=wrap.clientWidth||300,h=wrap.clientHeight||56;
+    if(cv.width!==w){cv.width=w;cv.height=h;}
+    const ctx=cv.getContext('2d');ctx.clearRect(0,0,w,h);
+    if(!S.peaks){
+      ctx.strokeStyle='rgba(37,99,235,.5)';
+      for(let i=0;i<32;i++){const x=(i+0.5)/32*w,hh=(i%4===0?h*0.7:h*0.35);
+        ctx.beginPath();ctx.moveTo(x,h/2-hh/2);ctx.lineTo(x,h/2+hh/2);ctx.stroke();}
+    }else{
+      const n=S.peaks.length,max=Math.max(...S.peaks)||1;
+      S.peaks.forEach((p,i)=>{const x=(i+0.5)/n*w,hh=p/max*h*0.8;ctx.fillStyle='#2563eb';ctx.fillRect(x-1,h/2-hh/2,2,hh);});
+    }
+    const k=clamp(S.t/S.audioDuration,0,1);ctx.fillStyle='#dc2626';ctx.fillRect(k*w-1,0,2,h);
+  }
+
+  function ensureBeat(){
+    if(!S.beat.ctx)S.beat.ctx=new (window.AudioContext||window.webkitAudioContext)();
+    return S.beat.ctx;
+  }
+  function scheduleBeat(){
+    const ctx=S.beat.ctx,spb=60/S.beat.bpm;
+    if(!ctx||ctx.state!=='running')return;
+    while(S.beat.next<ctx.currentTime+0.12){
+      const t=S.beat.next,step=S.beat.step%4;
+      const osc=ctx.createOscillator(),gainNode=ctx.createGain();
+      osc.type=step===0?'sine':'square';
+      osc.frequency.value=step===0?120:600;
+      gainNode.gain.setValueAtTime(step===0?0.5:0.15,t);
+      gainNode.gain.exponentialRampToValueAtTime(0.001,t+(step===0?0.18:0.05));
+      osc.connect(gainNode).connect(ctx.destination);osc.start(t);osc.stop(t+0.2);
+      S.beat.next+=spb;S.beat.step++;
+    }
+  }
+
+  /* ---------- 播放控制 ---------- */
+  function play(){
+    if(usingAudio()){
+      S.audioEl.playbackRate=S.speed;
+      S.audioEl.play().catch(err=>{
+        S.audioError=String(err); S.playing=false;
+        g('audioMeta').textContent='音频播放失败：'+err.message+'。请再点击一次播放，或勾选内置节拍继续演示。';
+      });
+    }
+    else{
+      const ctx=ensureBeat();
+      if(ctx.state==='suspended')ctx.resume();
+      // 恢复时从当前 AudioContext 时间重新调度，避免把暂停期间积压的节拍集中补发
+      S.beat.next=Math.max(S.beat.next,ctx.currentTime+0.05);
+      scheduleBeat();
+    }
+    S.playing=true;S.lastTs=performance.now();
+    cancelAnimationFrame(S.raf);S.raf=requestAnimationFrame(loop);
+  }
+  function pause(){
+    S.playing=false;cancelAnimationFrame(S.raf);
+    if(S.audioEl)S.audioEl.pause();
+    if(S.beat.ctx&&S.beat.ctx.state==='running')S.beat.ctx.suspend();
+  }
+  function loop(ts){
+    if(!S.playing)return;
+    const dt=((ts-S.lastTs)/1000)*S.speed;S.lastTs=ts;
+    if(usingAudio()){
+      S.t=S.audioEl.currentTime||0;
+      if(S.t>=S.audioDuration){pause();return;}
+    }else{
+      scheduleBeat();
+      S.t+=dt;
+      if(S.t>=S.audioDuration)S.t=0; // 内置节拍循环演示
+    }
+  syncPlaybackFrame();
+  seekUI();render();drawWave();
+  S.raf=requestAnimationFrame(loop);
+  }
+  function seekUI(){
+    g('arrProgress').value=S.t;
+    g('arrTime').textContent=`${S.t.toFixed(1)}s / ${S.audioDuration.toFixed(1)}s`;
+  }
+  function seekTo(t){
+    const value=Number.isFinite(t)?t:0;
+    S.t=clamp(value,0,S.audioDuration);
+    if(S.audioEl&&Math.abs(S.audioEl.currentTime-S.t)>0.01){
+      try{S.audioEl.currentTime=S.t;}catch(_){}
+    }
+    syncPlaybackFrame();
+    seekUI();render();drawWave();
+  }
+
+
+  g('arrPlayBtn').onclick=play;
+  g('arrPauseBtn').onclick=pause;
+  g('arrProgress').oninput=e=>seekTo(parseFloat(e.target.value));
+  g('arrSpeed').onchange=e=>{S.speed=parseFloat(e.target.value);if(S.audioEl)S.audioEl.playbackRate=S.speed;};
+  g('arrPathMode').onchange=e=>{S.pathMode=e.target.value;render();};
+  g('chkGhost').onchange=e=>{S.ghost=e.target.checked;render();};
+  g('chkPaths').onchange=e=>{S.showPaths=e.target.checked;render();};
+  g('chkCollide').onchange=e=>{S.collide=e.target.checked;render();};
+
+  /* ---------- 队形关键帧 CRUD ---------- */
+  function nextAvailableTime(preferred,exclude=null){
+    const rounded=Math.round(clamp(preferred,0,S.audioDuration)*10)/10;
+    const used=t=>S.frames.some(f=>f!==exclude&&Math.abs(f.time-t)<0.05);
+    if(!used(rounded))return rounded;
+    for(let step=1;step<=Math.ceil(S.audioDuration*10)+1;step++){
+      const forward=Math.round((rounded+step/10)*10)/10;
+      if(forward<=S.audioDuration&&!used(forward))return forward;
+      const backward=Math.round((rounded-step/10)*10)/10;
+      if(backward>=0&&!used(backward))return backward;
+    }
+    return rounded;
+  }
+  function syncPlaybackFrame(){
+    const st=stateAt(S.t),current=st?st.prev:null;
+    if(S.playbackFrame!==current){S.playbackFrame=current;renderFrames();}
+  }
+  function activeFrame(){return S.selFrame||sortedFrames()[0];}
+  g('addFrameBtn').onclick=()=>{
+    const st=stateAt(S.t);const pos={};
+    S.members.forEach(m=>pos[m.id]={...st.pos[m.id]});
+    const f=makeFrame(`队形 ${S.frames.length+1}`,nextAvailableTime(S.t),pos);
+    S.frames.push(f);selectFrame(f);
+  };
+  g('copyFrameBtn').onclick=()=>{
+    const src=activeFrame();const pos={};Object.entries(src.pos).forEach(([k,v])=>pos[k]={...v});
+    const f=makeFrame(src.name+"（副本）",nextAvailableTime(src.time+2),pos);
+    S.frames.push(f);selectFrame(f);
+  };
+  g('delFrameBtn').onclick=()=>{
+    if(S.frames.length<=1){alert('至少保留 1 个队形');return;}
+    S.frames=S.frames.filter(f=>f!==S.selFrame);selectFrame(sortedFrames()[0]);
+  };
+  g('applyPresetBtn').onclick=()=>{
+    const kind=g('presetSel').value,f=beginFrameEdit();if(!f)return;
+    presetPositions(kind,S.members.length).forEach((p,i)=>f.pos[S.members[i].id]=p);
+    selectFrame(f);
+  };
+  g('aiCandidateBtn').onclick=()=>{
+    const f=beginFrameEdit();if(!f)return;
+    const kinds=['row','columns','circle','triangle','vshape','grid','diamond'];
+    S.frames.forEach(frame=>{
+      const kind=kinds[Math.floor(Math.random()*kinds.length)];
+      presetPositions(kind,S.members.length).forEach((p,i)=>frame.pos[S.members[i].id]=p);
+    });
+    alert('已生成一组候选队形。请在舞台上筛选、拖拽调整，再由学生实地排演验证后采用。');
+    selectFrame(f);
+  };
+  g('addMemberBtn').onclick=()=>{
+    if(S.members.length>=10){alert('演示原型最多 10 名队员');return;}
+    const m=makeMember("队员 "+(S.members.length+1),S.members.length);
+    S.members.push(m);
+    S.frames.forEach(f=>f.pos[m.id]={x:m.x,y:m.y});
+    S.selMember=m;renderMembers();render();
+  };
+  g('removeMemberBtn').onclick=()=>{if(S.selMember)removeMember(S.selMember);};
+
+  g('autoAvoidBtn').onclick=()=>{
+    const f=beginFrameEdit();if(!f)return;
+    const pos={};S.members.forEach(m=>pos[m.id]={...(f.pos[m.id]||defaultPos(m))});
+    const min=0.11;
+    for(let iter=0;iter<4;iter++){
+      for(let i=0;i<S.members.length;i++)for(let j=i+1;j<S.members.length;j++){
+        const a=pos[S.members[i].id],b=pos[S.members[j].id];
+        let d=pairDist(a,b);
+        if(d<min){
+          d=d||1e-6;const push=(min-d)/2;
+          const nx=(b.x-a.x)/d,ny=(b.y-a.y)/d;
+          a.x=clamp(a.x-nx*push,0.08,0.92);a.y=clamp(a.y-ny*push,0.08,0.92);
+          b.x=clamp(b.x+nx*push,0.08,0.92);b.y=clamp(b.y+ny*push,0.08,0.92);
+        }
+      }
+    }
+    S.members.forEach(m=>f.pos[m.id]={...pos[m.id]});
+    selectFrame(f);
+  };
+
+  /* ---------- 拖拽站位 ---------- */
+  function pointerPos(e){
+    const cv=g('arrStage'),r=cv.getBoundingClientRect();
+    const w=r.width,P=0.06*w; // 与舞台渲染的 6% 边距保持一致
+    const x=(e.clientX-r.left-P)/(w-2*P), y=(e.clientY-r.top-P)/(w-2*P);
+    return {x:clamp(x,0,1),y:clamp(y,0,1)};
+  }
+  g('arrStage').addEventListener('pointerdown',e=>{
+    const f=beginFrameEdit();if(!f)return;
+    const p=pointerPos(e),st=stateAt(f.time);let hit=null;
+    for(const m of S.members){const q=st.pos[m.id];if(Math.hypot(q.x-p.x,q.y-p.y)<0.06){hit=m;}}
+    if(hit){
+      S.selMember=hit;S.dragging=hit;
+      try{g('arrStage').setPointerCapture(e.pointerId);}catch(_){}
+      renderMembers();render();
+    }
+  });
+  g('arrStage').addEventListener('pointermove',e=>{
+    if(!S.dragging)return;const p=pointerPos(e),m=S.dragging,f=activeFrame();if(!f)return;
+    m.x=p.x;m.y=p.y;f.pos[m.id]={...p};
+    render();
+  });
+  const endDrag=()=>{S.dragging=null;};
+  g('arrStage').addEventListener('pointerup',endDrag);
+  g('arrStage').addEventListener('pointercancel',endDrag);
+
+  function init(){
+    if(S.inited)return;S.inited=true;initData();
+    renderMembers();renderFrames();refreshAudioMeta();syncPlaybackFrame();seekUI();render();
+    window.addEventListener('resize',()=>{render();drawWave();});
+  }
+  window.__arrangeRefresh=()=>{init();render();drawWave();};
+  window.__arrangeState=()=>S; // 供非 GUI 测试与调试读取内部状态
+  window.__arrangeDebug=()=>({stateAt, collisionPairs, pointerPos, selectFrame, seekTo, nextAvailableTime, syncPlaybackFrame, beat:S.beat, ensureBeat}); // 供非 GUI 测试读取插值/判定
+})();
+</script>
+</body>
+</html>
